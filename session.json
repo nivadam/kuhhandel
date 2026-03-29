@@ -1,0 +1,251 @@
+{
+  "bot_name": "niv",
+  "created_at": "2026-03-29T13:20:37.809050Z",
+  "games": [
+    {
+      "timestamp": "2026-03-29T13:24:00.711533Z",
+      "ranking": [
+        [
+          "niv",
+          11200
+        ],
+        [
+          "server_bot_0_risk_0.34",
+          1260
+        ],
+        [
+          "server_bot_1_risk_0.62",
+          1180
+        ],
+        [
+          "server_bot_2_risk_0.01",
+          40
+        ]
+      ],
+      "our_place": 1,
+      "our_score": 11200,
+      "illegal_moves": 0,
+      "num_players": 4,
+      "game_mode": ""
+    },
+    {
+      "timestamp": "2026-03-29T13:24:17.027237Z",
+      "ranking": [
+        [
+          "niv",
+          11200
+        ],
+        [
+          "server_bot_4_risk_0.89",
+          1020
+        ],
+        [
+          "server_bot_3_risk_0.59",
+          400
+        ],
+        [
+          "server_bot_0_risk_0.36",
+          250
+        ],
+        [
+          "server_bot_1_risk_0.52",
+          90
+        ],
+        [
+          "server_bot_2_risk_0.04",
+          0
+        ]
+      ],
+      "our_place": 1,
+      "our_score": 11200,
+      "illegal_moves": 0,
+      "num_players": 6,
+      "game_mode": ""
+    },
+    {
+      "timestamp": "2026-03-29T13:24:36.503702Z",
+      "ranking": [
+        [
+          "niv",
+          10800
+        ],
+        [
+          "server_bot_0_risk_0.34",
+          2010
+        ],
+        [
+          "server_bot_1_risk_0.61",
+          350
+        ],
+        [
+          "server_bot_2_risk_0.29",
+          260
+        ]
+      ],
+      "our_place": 1,
+      "our_score": 10800,
+      "illegal_moves": 0,
+      "num_players": 4,
+      "game_mode": ""
+    },
+    {
+      "timestamp": "2026-03-29T13:34:36.924802Z",
+      "ranking": [
+        [
+          "niv",
+          9840
+        ],
+        [
+          "server_bot_2_risk_0.08",
+          1140
+        ],
+        [
+          "server_bot_1_risk_0.98",
+          1020
+        ],
+        [
+          "server_bot_0_risk_0.41",
+          500
+        ]
+      ],
+      "our_place": 1,
+      "our_score": 9840,
+      "illegal_moves": 0,
+      "num_players": 4,
+      "game_mode": "server_bot_game"
+    }
+  ],
+  "known_opponents": {
+    "server_bot_0_risk_0.34": {
+      "estimated_risk": 0.2273454,
+      "counter_offer_rate": 0.5660377,
+      "games_seen": 3,
+      "total_bids": 275,
+      "total_bid_value": 23710,
+      "trades_won": 30,
+      "trades_lost": 23,
+      "times_exposed": 0
+    },
+    "server_bot_0_risk_0.36": {
+      "estimated_risk": 0.3084787,
+      "counter_offer_rate": 0.36363637,
+      "games_seen": 2,
+      "total_bids": 234,
+      "total_bid_value": 27380,
+      "trades_won": 8,
+      "trades_lost": 14,
+      "times_exposed": 0
+    },
+    "server_bot_0_risk_0.41": {
+      "estimated_risk": 0.37494737,
+      "counter_offer_rate": 0.42857143,
+      "games_seen": 1,
+      "total_bids": 79,
+      "total_bid_value": 6250,
+      "trades_won": 9,
+      "trades_lost": 12,
+      "times_exposed": 0
+    },
+    "server_bot_1_risk_0.52": {
+      "estimated_risk": 0.47186208,
+      "counter_offer_rate": 0.33333334,
+      "games_seen": 2,
+      "total_bids": 306,
+      "total_bid_value": 39620,
+      "trades_won": 10,
+      "trades_lost": 20,
+      "times_exposed": 0
+    },
+    "server_bot_1_risk_0.61": {
+      "estimated_risk": 0.39348313,
+      "counter_offer_rate": 0.35714287,
+      "games_seen": 1,
+      "total_bids": 109,
+      "total_bid_value": 14110,
+      "trades_won": 5,
+      "trades_lost": 9,
+      "times_exposed": 0
+    },
+    "server_bot_1_risk_0.62": {
+      "estimated_risk": 0.32055554,
+      "counter_offer_rate": 0.15384616,
+      "games_seen": 2,
+      "total_bids": 64,
+      "total_bid_value": 2620,
+      "trades_won": 4,
+      "trades_lost": 22,
+      "times_exposed": 0
+    },
+    "server_bot_1_risk_0.98": {
+      "estimated_risk": 0.4557143,
+      "counter_offer_rate": 0.3043478,
+      "games_seen": 1,
+      "total_bids": 81,
+      "total_bid_value": 6070,
+      "trades_won": 7,
+      "trades_lost": 16,
+      "times_exposed": 0
+    },
+    "server_bot_2_risk_0.01": {
+      "estimated_risk": 0.2532258,
+      "counter_offer_rate": 0.5,
+      "games_seen": 2,
+      "total_bids": 8,
+      "total_bid_value": 80,
+      "trades_won": 2,
+      "trades_lost": 2,
+      "times_exposed": 0
+    },
+    "server_bot_2_risk_0.04": {
+      "estimated_risk": 0.2542214,
+      "counter_offer_rate": 0.0,
+      "games_seen": 2,
+      "total_bids": 60,
+      "total_bid_value": 2940,
+      "trades_won": 0,
+      "trades_lost": 0,
+      "times_exposed": 0
+    },
+    "server_bot_2_risk_0.08": {
+      "estimated_risk": 0.35963503,
+      "counter_offer_rate": 0.6666667,
+      "games_seen": 1,
+      "total_bids": 57,
+      "total_bid_value": 2560,
+      "trades_won": 8,
+      "trades_lost": 4,
+      "times_exposed": 0
+    },
+    "server_bot_2_risk_0.29": {
+      "estimated_risk": 0.39833334,
+      "counter_offer_rate": 0.26666668,
+      "games_seen": 1,
+      "total_bids": 134,
+      "total_bid_value": 15670,
+      "trades_won": 4,
+      "trades_lost": 11,
+      "times_exposed": 0
+    },
+    "server_bot_3_risk_0.59": {
+      "estimated_risk": 0.31299996,
+      "counter_offer_rate": 0.5,
+      "games_seen": 2,
+      "total_bids": 214,
+      "total_bid_value": 25880,
+      "trades_won": 16,
+      "trades_lost": 16,
+      "times_exposed": 0
+    },
+    "server_bot_4_risk_0.89": {
+      "estimated_risk": 0.63114285,
+      "counter_offer_rate": 0.44444445,
+      "games_seen": 2,
+      "total_bids": 108,
+      "total_bid_value": 11540,
+      "trades_won": 8,
+      "trades_lost": 10,
+      "times_exposed": 0
+    }
+  },
+  "aggression": 0.9025
+}

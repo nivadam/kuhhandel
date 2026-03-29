@@ -1,0 +1,174 @@
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.header h1 {
+  font-size: 20px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.filters {
+  display: flex;
+  gap: 8px;
+}
+
+.filters button {
+  background: #1a1a2e;
+  border: 1px solid #2a2a3e;
+  color: #999;
+  padding: 6px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 13px;
+  transition: all 0.15s;
+}
+
+.filters button.active {
+  background: #2a2a4e;
+  border-color: #60a5fa;
+  color: #60a5fa;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.stat-card {
+  background: #12121a;
+  border: 1px solid #1e1e2e;
+  border-radius: 8px;
+  padding: 14px;
+}
+
+.stat-card .label {
+  font-size: 11px;
+  color: #666;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.stat-card .value {
+  font-size: 24px;
+  font-weight: 700;
+  margin-top: 4px;
+}
+
+.stat-card .value.green { color: #4ade80; }
+.stat-card .value.yellow { color: #facc15; }
+.stat-card .value.red { color: #f87171; }
+.stat-card .value.blue { color: #60a5fa; }
+.stat-card .value.purple { color: #a78bfa; }
+.stat-card .value.white { color: #fff; }
+
+.chart-section {
+  background: #12121a;
+  border: 1px solid #1e1e2e;
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 24px;
+}
+
+.chart-section h2 {
+  font-size: 13px;
+  color: #666;
+  margin-bottom: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+@media (max-width: 768px) {
+  .columns { grid-template-columns: 1fr; }
+}
+
+.panel {
+  background: #12121a;
+  border: 1px solid #1e1e2e;
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.panel h2 {
+  font-size: 13px;
+  color: #666;
+  margin-bottom: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.game-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  border-bottom: 1px solid #1a1a24;
+  font-size: 13px;
+}
+
+.game-row:last-child { border-bottom: none; }
+
+.game-num { color: #444; width: 32px; }
+
+.medal {
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.medal.win { background: #064e3b; color: #4ade80; }
+.medal.second { background: #422006; color: #facc15; }
+.medal.other { background: #1c1917; color: #666; }
+
+.score { color: #fff; width: 60px; text-align: right; }
+.players { color: #444; }
+.mode-tag {
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: #1a1a2e;
+  color: #666;
+}
+.mode-tag.pvp { background: #2a1a2e; color: #a78bfa; }
+
+.opp-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  border-bottom: 1px solid #1a1a24;
+  font-size: 13px;
+}
+
+.opp-row:last-child { border-bottom: none; }
+.opp-name { color: #fff; flex: 1; }
+.opp-risk { width: 44px; text-align: right; }
+.opp-games { color: #444; width: 36px; text-align: right; }
+
+.empty { color: #333; font-style: italic; padding: 20px 0; text-align: center; }
+
+.refresh-note {
+  text-align: center;
+  color: #333;
+  font-size: 11px;
+  margin-top: 16px;
+}

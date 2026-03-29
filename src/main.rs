@@ -1,9 +1,11 @@
 mod bot;
 mod exploit_bot;
+mod session;
 
 use bot::NivBot;
-use exploit_bot::{ExploitBot, ExploitTest};
 use kuh_handel_lib::client::Client;
+use session::SessionData;
+use std::io::{self, Write};
 
 #[tokio::main]
 async fn main() {
@@ -15,55 +17,66 @@ async fn main() {
     let mode = std::env::var("MODE").unwrap_or_else(|_| "normal".to_string());
 
     match mode.as_str() {
-        "exploit" => {
-            let test_name = std::env::var("EXPLOIT_TEST").unwrap_or_else(|_| "all".to_string());
-            run_exploit_tests(name, token, server_url, &test_name).await;
+        "auto" => run_auto(name, token, server_url).await,
+        "reset" => {
+            let session = SessionData::new(&name);
+            session.save();
+            println!("Session reset.");
         }
-        _ => run_normal(name, token, server_url).await,
+        _ => run_interactive(name, token, server_url).await,
     }
 }
 
-async fn run_normal(name: String, token: String, server_url: String) {
-    let bot = NivBot::new(name.clone());
+async fn run_interactive(name: String, token: String, server_url: String) {
+    let session = SessionData::load();
+    let game_type =
+        std::env::var("GAME_TYPE").unwrap_or_else(|_| "server_bot_game".to_string());
+
+    println!(
+        "Session loaded: {} games played, {:.0}% win rate",
+        session.games_played(),
+        session.win_rate() * 100.0
+    );
+
+    let bot = NivBot::new(name.clone(), session, game_type.clone());
     let mut client = Client::new(name, token, Box::new(bot), server_url, true);
 
     loop {
-        let game_type =
-            std::env::var("GAME_TYPE").unwrap_or_else(|_| "server_bot_game".to_string());
-        println!("Joining game: {game_type}");
-        client.play_one_round(game_type).await;
-        println!("---");
+        print!("\n[Enter] play ({}), 'q' quit: ", game_type);
+        io::stdout().flush().unwrap();
+
+        let mut input = String::new();
+        io::stdin().read_line(&mut input).unwrap();
+        if input.trim() == "q" {
+            break;
+        }
+
+        client.play_one_round(game_type.clone()).await;
     }
 }
 
-async fn run_exploit_tests(name: String, token: String, server_url: String, test_filter: &str) {
-    let tests: Vec<ExploitTest> = if test_filter == "all" {
-        ExploitTest::all()
-    } else {
-        ExploitTest::all()
-            .into_iter()
-            .filter(|t| format!("{:?}", t).to_lowercase().contains(&test_filter.to_lowercase()))
-            .collect()
-    };
+async fn run_auto(name: String, token: String, server_url: String) {
+    let session = SessionData::load();
+    let game_type =
+        std::env::var("GAME_TYPE").unwrap_or_else(|_| "server_bot_game".to_string());
+    let count: usize = std::env::var("GAME_COUNT")
+        .unwrap_or_else(|_| "10".to_string())
+        .parse()
+        .unwrap_or(10);
 
-    for test in tests {
-        println!("\n============================================================");
-        println!(">>> TESTING: {:?}", test);
-        println!("============================================================\n");
+    println!(
+        "Session: {} games, {:.0}% win rate | Playing {} x {}",
+        session.games_played(),
+        session.win_rate() * 100.0,
+        count,
+        game_type
+    );
 
-        let mut bot = ExploitBot::new(name.clone());
-        bot.test = test;
+    let bot = NivBot::new(name.clone(), session, game_type.clone());
+    let mut client = Client::new(name, token, Box::new(bot), server_url, true);
 
-        let mut client = Client::new(
-            name.clone(),
-            token.clone(),
-            Box::new(bot),
-            server_url.clone(),
-            true,
-        );
-
-        client.play_one_round("server_bot_game".to_string()).await;
+    for i in 1..=count {
+        println!("\n--- Game {}/{} ---", i, count);
+        client.play_one_round(game_type.clone()).await;
     }
-
-    println!("\n\nAll exploit tests completed!");
 }
