@@ -126,10 +126,11 @@ pub struct NivBot {
     total_cards: usize,
     our_complete_sets: usize,
     pub session: SessionData,
+    pub session_name: String,
 }
 
 impl NivBot {
-    pub fn new(id: String, session: SessionData, game_mode: String) -> Self {
+    pub fn new(id: String, session: SessionData, game_mode: String, session_name: String) -> Self {
         NivBot {
             id,
             wallet: Wallet::default(),
@@ -143,6 +144,7 @@ impl NivBot {
             total_cards: 0,
             our_complete_sets: 0,
             session,
+            session_name,
         }
     }
 
@@ -580,7 +582,8 @@ impl PlayerActions for NivBot {
             GameUpdate::End { ranking, illegal_moves_made } => {
                 self.session.record_game(&ranking, &self.id, illegal_moves_made.len(), &self.game_mode);
                 self.absorb_opponents_into_session();
-                self.session.save();
+                self.session.save(&self.session_name);
+                SessionData::write_index();
                 println!(
                     "Game #{} | Win rate: {:.0}% | Aggression: {:.2} | Ranking: {:?}",
                     self.session.games_played(), self.session.win_rate() * 100.0,

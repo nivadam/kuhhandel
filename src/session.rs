@@ -5,7 +5,15 @@ use std::path::Path;
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 
-const SESSION_FILE: &str = "session.json";
+const SESSIONS_DIR: &str = "sessions";
+
+fn session_path(name: &str) -> String {
+    format!("{}/{}.json", SESSIONS_DIR, name)
+}
+
+fn ensure_sessions_dir() {
+    let _ = fs::create_dir_all(SESSIONS_DIR);
+}
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct KnownOpponent {
@@ -163,13 +171,11 @@ impl SessionData {
 
     // ── Persistence ──
 
-    pub fn load() -> Self {
-        Self::load_from(SESSION_FILE)
-    }
-
-    pub fn load_from(path: &str) -> Self {
-        if Path::new(path).exists() {
-            match fs::read_to_string(path) {
+    pub fn load(session_name: &str) -> Self {
+        ensure_sessions_dir();
+        let path = session_path(session_name);
+        if Path::new(&path).exists() {
+            match fs::read_to_string(&path) {
                 Ok(content) => match serde_json::from_str(&content) {
                     Ok(data) => return data,
                     Err(e) => eprintln!("Failed to parse session file: {e}"),
@@ -180,18 +186,53 @@ impl SessionData {
         SessionData::new("niv")
     }
 
-    pub fn save(&self) {
-        self.save_to(SESSION_FILE);
-    }
-
-    pub fn save_to(&self, path: &str) {
+    pub fn save(&self, session_name: &str) {
+        ensure_sessions_dir();
+        let path = session_path(session_name);
         match serde_json::to_string_pretty(self) {
             Ok(json) => {
-                if let Err(e) = fs::write(path, json) {
+                if let Err(e) = fs::write(&path, json) {
                     eprintln!("Failed to write session file: {e}");
                 }
             }
             Err(e) => eprintln!("Failed to serialize session: {e}"),
         }
+    }
+
+    pub fn list_sessions() -> Vec<String> {
+        ensure_sessions_dir();
+        let mut names = Vec::new();
+        if let Ok(entries) = fs::read_dir(SESSIONS_DIR) {
+            for entry in entries.flatten() {
+                let path = entry.path();
+                if path.extension().map(|e| e == "json").unwrap_or(false) {
+                    if let Some(name) = path.file_stem() {
+                        let n = name.to_string_lossy().to_string();
+                        if n != "index" {
+                            names.push(n);
+                        }
+                    }
+                }
+            }
+        }
+        names.sort();
+        names
+    }
+
+    /// Write sessions/index.json with list of session names + summaries
+    pub fn write_index() {
+        ensure_sessions_dir();
+        let sessions = Self::list_sessions();
+        let index: Vec<serde_json::Value> = sessions.iter().map(|name| {
+            let data = Self::load(name);
+            serde_json::json!({
+                "name": name,
+                "games": data.games_played(),
+                "win_rate": data.win_rate(),
+                "created_at": data.created_at,
+            })
+        }).collect();
+        let path = format!("{}/index.json", SESSIONS_DIR);
+        let _ = fs::write(path, serde_json::to_string_pretty(&index).unwrap_or_default());
     }
 }

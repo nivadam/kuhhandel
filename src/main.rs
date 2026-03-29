@@ -7,6 +7,10 @@ use kuh_handel_lib::client::Client;
 use session::SessionData;
 use std::io::{self, Write};
 
+fn get_session_name() -> String {
+    std::env::var("SESSION").unwrap_or_else(|_| "default".to_string())
+}
+
 #[tokio::main]
 async fn main() {
     dotenvy::dotenv().ok();
@@ -19,26 +23,45 @@ async fn main() {
     match mode.as_str() {
         "auto" => run_auto(name, token, server_url).await,
         "reset" => {
+            let sn = get_session_name();
             let session = SessionData::new(&name);
-            session.save();
-            println!("Session reset.");
+            session.save(&sn);
+            println!("Session '{}' reset.", sn);
+        }
+        "list" => {
+            let sessions = SessionData::list_sessions();
+            if sessions.is_empty() {
+                println!("No sessions found.");
+            } else {
+                for s in &sessions {
+                    let data = SessionData::load(s);
+                    println!(
+                        "  {} — {} games, {:.0}% win rate",
+                        s,
+                        data.games_played(),
+                        data.win_rate() * 100.0
+                    );
+                }
+            }
         }
         _ => run_interactive(name, token, server_url).await,
     }
 }
 
 async fn run_interactive(name: String, token: String, server_url: String) {
-    let session = SessionData::load();
+    let sn = get_session_name();
+    let session = SessionData::load(&sn);
     let game_type =
         std::env::var("GAME_TYPE").unwrap_or_else(|_| "server_bot_game".to_string());
 
     println!(
-        "Session loaded: {} games played, {:.0}% win rate",
+        "Session '{}': {} games, {:.0}% win rate",
+        sn,
         session.games_played(),
         session.win_rate() * 100.0
     );
 
-    let bot = NivBot::new(name.clone(), session, game_type.clone());
+    let bot = NivBot::new(name.clone(), session, game_type.clone(), sn);
     let mut client = Client::new(name, token, Box::new(bot), server_url, true);
 
     loop {
@@ -56,7 +79,8 @@ async fn run_interactive(name: String, token: String, server_url: String) {
 }
 
 async fn run_auto(name: String, token: String, server_url: String) {
-    let session = SessionData::load();
+    let sn = get_session_name();
+    let session = SessionData::load(&sn);
     let game_type =
         std::env::var("GAME_TYPE").unwrap_or_else(|_| "server_bot_game".to_string());
     let count: usize = std::env::var("GAME_COUNT")
@@ -65,14 +89,15 @@ async fn run_auto(name: String, token: String, server_url: String) {
         .unwrap_or(10);
 
     println!(
-        "Session: {} games, {:.0}% win rate | Playing {} x {}",
+        "Session '{}': {} games, {:.0}% win rate | Playing {} x {}",
+        sn,
         session.games_played(),
         session.win_rate() * 100.0,
         count,
         game_type
     );
 
-    let bot = NivBot::new(name.clone(), session, game_type.clone());
+    let bot = NivBot::new(name.clone(), session, game_type.clone(), sn);
     let mut client = Client::new(name, token, Box::new(bot), server_url, true);
 
     for i in 1..=count {

@@ -16,8 +16,6 @@ interface KnownOpponent {
   estimated_risk: number
   counter_offer_rate: number
   games_seen: number
-  total_bids: number
-  total_bid_value: number
   trades_won: number
   trades_lost: number
   times_exposed: number
@@ -31,29 +29,46 @@ interface SessionData {
   aggression: number
 }
 
+interface SessionIndex {
+  name: string
+  games: number
+  win_rate: number
+  created_at: string
+}
+
 type ModeFilter = 'all' | 'server_bot_game' | 'pvp_games'
 
 function App() {
+  const [sessions, setSessions] = useState<SessionIndex[]>([])
+  const [activeSession, setActiveSession] = useState<string>('default')
   const [session, setSession] = useState<SessionData | null>(null)
   const [filter, setFilter] = useState<ModeFilter>('all')
-  const [error, setError] = useState<string | null>(null)
 
-  const fetchSession = async () => {
-    try {
-      const res = await fetch('/session.json?' + Date.now())
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
-      setSession(await res.json())
-      setError(null)
-    } catch (e) {
-      setError(`Cannot load session.json: ${e}`)
-    }
-  }
-
+  // Load session index
   useEffect(() => {
+    const fetchIndex = async () => {
+      try {
+        const res = await fetch('/sessions/index.json?' + Date.now())
+        if (res.ok) setSessions(await res.json())
+      } catch { /* ignore */ }
+    }
+    fetchIndex()
+    const interval = setInterval(fetchIndex, 5000)
+    return () => clearInterval(interval)
+  }, [])
+
+  // Load active session data
+  useEffect(() => {
+    const fetchSession = async () => {
+      try {
+        const res = await fetch(`/sessions/${activeSession}.json?` + Date.now())
+        if (res.ok) setSession(await res.json())
+      } catch { /* ignore */ }
+    }
     fetchSession()
     const interval = setInterval(fetchSession, 3000)
     return () => clearInterval(interval)
-  }, [])
+  }, [activeSession])
 
   const games = useMemo(() => {
     if (!session) return []
@@ -61,8 +76,7 @@ function App() {
     return session.games.filter(g => g.game_mode === filter)
   }, [session, filter])
 
-  if (error) return <div className="empty">{error}</div>
-  if (!session) return <div className="empty">Loading...</div>
+  if (!session) return <div className="empty">Loading... (run some games first)</div>
 
   const wins = games.filter(g => g.our_place === 1).length
   const winRate = games.length > 0 ? (wins / games.length * 100) : 0
@@ -71,7 +85,6 @@ function App() {
   const avgScore = games.length > 0 ? games.reduce((s, g) => s + g.our_score, 0) / games.length : 0
   const totalIllegal = games.reduce((s, g) => s + g.illegal_moves, 0)
 
-  // Rolling win rate chart data
   const window = 3
   const chartData = games.map((g, i) => {
     const start = Math.max(0, i - window + 1)
@@ -80,23 +93,30 @@ function App() {
     return { game: i + 1, winRate: Math.round(wr), score: g.our_score }
   })
 
-  // Score distribution by place
-  const placeData = [1, 2, 3, 4, 5, 6].map(p => ({
-    place: `#${p}`,
-    count: games.filter(g => g.our_place === p).length
-  })).filter(d => d.count > 0)
-
   const opponents = Object.entries(session.known_opponents)
     .sort(([, a], [, b]) => b.games_seen - a.games_seen)
 
   const winColor = winRate >= 60 ? 'green' : winRate >= 40 ? 'yellow' : 'red'
 
+  const hasPvp = session.games.some(g => g.game_mode === 'pvp_games')
+  const hasTest = session.games.some(g => g.game_mode === 'server_bot_game')
+
   return (
     <>
       <div className="header">
-        <h1>🐄 {session.bot_name} — Kuhhandel</h1>
+        <h1>🐄 {session.bot_name}</h1>
         <div className="filters">
-          {(['all', 'server_bot_game', 'pvp_games'] as ModeFilter[]).map(m => (
+          {sessions.length > 1 && sessions.map(s => (
+            <button
+              key={s.name}
+              className={activeSession === s.name ? 'active session-btn' : 'session-btn'}
+              onClick={() => setActiveSession(s.name)}
+            >
+              {s.name} <span style={{ opacity: 0.5 }}>({s.games})</span>
+            </button>
+          ))}
+          <span style={{ width: 1, background: '#2a2a3e', margin: '0 4px' }} />
+          {(['all', ...(hasTest ? ['server_bot_game'] : []), ...(hasPvp ? ['pvp_games'] : [])] as ModeFilter[]).map(m => (
             <button key={m} className={filter === m ? 'active' : ''} onClick={() => setFilter(m)}>
               {m === 'all' ? 'All' : m === 'server_bot_game' ? 'Test' : 'PvP'}
             </button>
@@ -126,7 +146,7 @@ function App() {
           <div className="value purple">{session.aggression.toFixed(2)}</div>
         </div>
         <div className="stat-card">
-          <div className="label">Illegal Moves</div>
+          <div className="label">Illegal</div>
           <div className={`value ${totalIllegal === 0 ? 'green' : 'red'}`}>{totalIllegal}</div>
         </div>
       </div>
@@ -168,7 +188,7 @@ function App() {
         <div className="panel">
           <h2>Recent Games</h2>
           {games.length === 0 && <div className="empty">No games yet</div>}
-          {[...games].reverse().slice(0, 25).map((g, i) => {
+          {[...games].reverse().slice(0, 30).map((g, i) => {
             const num = games.length - i
             const medal = g.our_place === 1 ? 'win' : g.our_place === 2 ? 'second' : 'other'
             const medalText = g.our_place === 1 ? 'W' : `${g.our_place}`
@@ -202,7 +222,7 @@ function App() {
         </div>
       </div>
 
-      <div className="refresh-note">Auto-refreshes every 3s from session.json</div>
+      <div className="refresh-note">Auto-refresh 3s · Session: {activeSession}</div>
     </>
   )
 }
